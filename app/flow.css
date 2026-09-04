@@ -37,14 +37,14 @@
 .principles .number{display:grid;place-items:center;width:64px;height:64px;border:1px solid #168f92;border-radius:50%;font-size:24px;line-height:1;color:#168f92;letter-spacing:0}
 .copyright{color:#7c879f;font-size:10px;letter-spacing:.02em}
 .value-card>.eyebrow:first-child,.value-card>small{display:none}
-.printable-report .report-actions{order:99;margin-top:22px;justify-content:flex-start}
-.printable-report .print-button,.report-page:has(.printable-report) .report-top .button{background:#c8f36c!important;border-color:#c8f36c!important;color:var(--ink)!important}
+.printable-report .report-actions{order:0;margin:16px 0 10px;justify-content:space-between}
+.printable-report .print-button,.printable-report .report-search-button,.report-page:has(.printable-report) .report-top .button{background:#c8f36c!important;border-color:#c8f36c!important;color:var(--ink)!important}
 .printable-report .certified small{text-align:center}
 .report-page:has(.printable-report){display:flex;flex-direction:column}
 .report-page:has(.printable-report) .printable-report{order:1;display:flex;flex-direction:column}
 .report-page:has(.printable-report) .report-top{order:2;align-self:flex-end;margin-top:0}
 @media(min-width:801px){.report-page:has(.printable-report) .report-top{transform:translateY(-83px)}}
-.another-search,.report-top .button,.print-button,.blockchain .button{display:flex;width:max-content;height:auto;min-height:0;flex:initial;align-items:center;justify-content:center;background:#c8f36c!important;border:1px solid #c8f36c!important;border-radius:2px;color:var(--ink)!important;font-family:Manrope,Arial,sans-serif!important;font-size:12px;font-weight:700;letter-spacing:normal;padding:16px 30px}
+.another-search,.report-top .button,.print-button,.report-search-button,.blockchain .button{display:flex;width:max-content;height:auto;min-height:0;flex:initial;align-items:center;justify-content:center;background:#c8f36c!important;border:1px solid #c8f36c!important;border-radius:2px;color:var(--ink)!important;font-family:Manrope,Arial,sans-serif!important;font-size:12px;font-weight:700;letter-spacing:normal;padding:16px 30px}
 .modal>.eyebrow:first-child{display:none}
 .printable-report .signals>div{color:#59665f}
 .preview{padding-top:24px;padding-bottom:18px}
@@ -58,6 +58,11 @@
 .report-actions{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 0 24px;color:var(--muted);font-size:11px}
 .report-actions .button{margin:0}
 .report-actions>span{display:none}
+.inline-tick{width:16px;height:16px;object-fit:contain;flex:0 0 16px}
+.status.good,.good-copy,.timeline-event small{display:inline-flex;align-items:center;gap:6px}
+.big-check img{width:34px;height:34px;object-fit:contain}
+.scope label{display:flex;align-items:center;gap:12px}
+.feature-list li:before{content:''!important;display:inline-block;width:16px;height:16px;background:url('/icons-tick.svg') center/contain no-repeat;margin-right:10px;vertical-align:-3px}
 .blockchain .button{background:var(--lime)!important;color:var(--ink)!important;border:1px solid var(--lime)!important;opacity:1!important;visibility:visible!important;min-width:220px}
 .nav-disabled{color:#8a918d;cursor:not-allowed;user-select:none}
 .nav-links.temporarily-hidden{display:flex!important}
@@ -69,4 +74,4 @@
 .mobile-wallet{display:none}
 @media(max-width:1100px){.nav-links.temporarily-hidden{display:none!important}.nav{height:70px;padding:0 22px}.mobile-wallet{display:inline-flex;align-items:center;background:transparent;color:var(--ink);border:1px solid #bfc5be;padding:11px 16px;border-radius:2px;font-size:12px;white-space:nowrap}.nav-links .nav-wallet{display:none!important}}
 @media(max-width:800px){.another-search{width:100%;margin-bottom:24px}}
-@media(max-width:800px){.report-top .button,.print-button,.blockchain .button{width:100%;flex-basis:100%;height:64px;min-height:64px}}
+@media(max-width:800px){.report-top .button,.print-button,.report-search-button,.blockchain .button{width:100%;flex-basis:100%;height:64px;min-height:64px}.printable-report .report-actions{flex-direction:column}}
