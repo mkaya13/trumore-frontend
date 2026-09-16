@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { getVehicle } from '../../../lib/data';
 import { buildDemoPassport } from '../../../lib/api';
 import { PurchaseModal } from '../../../components/PurchaseModal';
@@ -9,12 +9,13 @@ import { PurchaseModal } from '../../../components/PurchaseModal';
 export default function Passport({ params }: { params: { vin: string } }) {
   const vin = params.vin;
   const vehicle = getVehicle(vin);
+  const router = useRouter();
   const [purchaseOpen, setPurchaseOpen] = useState(false);
   const searchParams = useSearchParams();
   const [unlocked, setUnlocked] = useState(searchParams.get('unlocked') === '1');
   if (!vehicle) return <main className="page"><div className="empty"><b>Passport bulunamadı.</b><Link href="/#lookup">Yeni bir araç sorgula</Link></div></main>;
   const report = buildDemoPassport(vehicle);
-  return <main className="page report-page">{!unlocked ? <><div className="report-top"><a href="/#lookup" className="button outline">Başka araç sorgula ↘</a></div><Preview vehicle={vehicle} vin={vin} onPurchase={() => setPurchaseOpen(true)} /></> : <FullReport report={report} />}{purchaseOpen && <PurchaseModal vin={vin} onClose={() => setPurchaseOpen(false)} onSuccess={() => { setPurchaseOpen(false); setUnlocked(true); }} />}</main>;
+  return <main className="page report-page">{!unlocked ? <><div className="report-top"><a href="/#lookup" className="button outline">Başka araç sorgula ↘</a></div><Preview vehicle={vehicle} vin={vin} onPurchase={() => setPurchaseOpen(true)} /></> : <FullReport report={report} />}{purchaseOpen && <PurchaseModal vin={vin} onClose={() => setPurchaseOpen(false)} onSuccess={() => { setPurchaseOpen(false); setUnlocked(true); router.replace(`/passport/${vin}?unlocked=1`); }} />}</main>;
 }
 
 function Preview({ vehicle, vin, onPurchase }: { vehicle: ReturnType<typeof getVehicle>; vin: string; onPurchase: () => void }) {
