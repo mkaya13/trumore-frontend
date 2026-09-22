@@ -7,5 +7,5 @@ import { Providers } from '../components/Providers';
 
 export const metadata: Metadata = { title: 'Trumore Vehicle Passport', description: 'Doğrulanmış araç geçmişi.' };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="tr"><body><Providers><Shell>{children}</Shell></Providers></body></html>;
+  return <html lang="tr" translate="no"><body><Providers><Shell>{children}</Shell></Providers></body></html>;
 }
