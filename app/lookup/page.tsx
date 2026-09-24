@@ -1,10 +1,34 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-import { useEffect,useState } from 'react';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { LookupForm } from '../../components/LookupForm';
-import { lookupVin,type PassportPreviewDTO } from '../../lib/api';
+import { lookupVin, type PassportPreviewDTO } from '../../lib/api';
 import { PurchaseModal } from '../../components/PurchaseModal';
-export default function Lookup(){return <Suspense fallback={<main className="page"><div className="empty">Arama yükleniyor…</div></main>}><LookupContent/></Suspense>}
-function LookupContent(){const params=useSearchParams();const [data,setData]=useState<PassportPreviewDTO|null>(null);const [error,setError]=useState('');const [purchaseOpen,setPurchaseOpen]=useState(false);useEffect(()=>{const vin=params.get('vin');if(vin)lookupVin(vin).then(setData).catch(e=>setError(e.message))},[params]);return <main className="page">{!data&&<><div className="page-intro"><p className="eyebrow cyan">01 / ARAÇ SORGULAMA</p><h1>Aracınızın doğrulanmış<br/><i>geçmişini</i> bulun.</h1><p>VIN&apos;i girin, ücretsiz ön izleme ile başlayın.</p></div><LookupForm compact/></>}{error&&<div className="empty error-box"><b>Kayıt bulunamadı</b><span>{error} Demo araçlardan birini deneyin.</span></div>}{data&&<><Preview data={data} onPurchase={()=>setPurchaseOpen(true)}/><a className="button outline another-search" href="/#lookup">Başka araç sorgula ↘</a></>}{purchaseOpen&&data&&<PurchaseModal vin={data.vehicle.vin} onClose={()=>setPurchaseOpen(false)} onSuccess={()=>window.location.assign(`/passport/${data.vehicle.vin}?unlocked=1`)}/>}</main>}
-function Preview({data,onPurchase}:{data:PassportPreviewDTO;onPurchase:()=>void}){const v=data.vehicle;return <section className="preview"><div className="preview-head"><div><p className="eyebrow cyan">PASSPORT BULUNDU <img className="tick-icon" src="/icons-tick.svg" alt="" aria-hidden="true"/><span className="found-vin">· {v.vin}</span></p><h2>{v.model} <span>{v.trim}</span></h2><p>{v.year} · {v.km.toLocaleString('tr-TR')} km · {v.color}</p></div><div className="preview-badge">ÜCRETSİZ<br/><b>ÖN İZLEME</b></div></div><div className="signals">{data.signals.map(s=><div key={s}><img className="tick-icon" src="/icons-tick.svg" alt="" aria-hidden="true"/>{s}</div>)}</div><div className="locked-grid">{['Araç skoru','Detaylı servis geçmişi','Hasar ve onarım','Batarya sağlığı','Piyasa değerlemesi','Tam zaman çizelgesi'].map(x=><div key={x} className="locked"><img className="locked-icon" src="/icon-lock.svg" alt="" aria-hidden="true"/><b>{x}</b><small>KİLİTLİ</small></div>)}</div><div className="preview-cta"><div><strong>Bu aracın tamamını tanıyın.</strong><span>Tek ödeme, kalıcı rapor erişimi.</span></div><button className="button primary" onClick={onPurchase}>Tam Pasaport&apos;u aç <b><img className="usdc-icon" src="/USDC-icon.svg?v=2" alt="USDC"/>5 USDC ↘</b></button></div></section>}
+import { PassportPreview } from '../../components/PassportPreview';
+import { useLanguage } from '../../lib/i18n';
+
+export default function Lookup() {
+  const { t } = useLanguage();
+  return <Suspense fallback={<main className="page"><div className="empty">{t('searchLoading')}</div></main>}><LookupContent/></Suspense>;
+}
+
+function LookupContent() {
+  const params = useSearchParams();
+  const { t } = useLanguage();
+  const [data, setData] = useState<PassportPreviewDTO | null>(null);
+  const [error, setError] = useState(false);
+  const [purchaseOpen, setPurchaseOpen] = useState(false);
+  useEffect(() => {
+    let active = true;
+    setData(null); setError(false);
+    const vin = params.get('vin');
+    if (vin) lookupVin(vin).then(value => { if (active) setData(value); }).catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, [params]);
+  return <main className="page">
+    {!data && <><div className="page-intro"><p className="eyebrow cyan">{t('lookupEyebrow')}</p><h1>{t('lookupTitle')}<br/><i>{t('lookupAccent')}</i></h1><p>{t('lookupLead')}</p></div><LookupForm compact/></>}
+    {error && <div className="empty error-box"><b>{t('notFound')}</b><span>{t('notFoundHelp')}</span></div>}
+    {data && <><PassportPreview vehicle={data.vehicle} lookup onPurchase={() => setPurchaseOpen(true)}/><a className="button outline another-search" href="/#lookup">{t('anotherSearch')} ↘</a></>}
+    {purchaseOpen && data && <PurchaseModal vin={data.vehicle.vin} onClose={() => setPurchaseOpen(false)} onSuccess={() => window.location.assign(`/passport/${data.vehicle.vin}?unlocked=1`)}/>}
+  </main>;
+}

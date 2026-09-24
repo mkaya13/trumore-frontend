@@ -4,6 +4,7 @@ import { getDefaultConfig, RainbowKitProvider } from '@rainbow-me/rainbowkit';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { WagmiProvider } from 'wagmi';
 import { defineChain } from 'viem';
+import { useLanguage } from '../lib/i18n';
 
 export const arcTestnet = defineChain({
   id: 5042002,
@@ -23,5 +24,6 @@ const config = getDefaultConfig({
 const queryClient = new QueryClient();
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  return <WagmiProvider config={config}><QueryClientProvider client={queryClient}><RainbowKitProvider>{children}</RainbowKitProvider></QueryClientProvider></WagmiProvider>;
+  const { language } = useLanguage();
+  return <WagmiProvider config={config}><QueryClientProvider client={queryClient}><RainbowKitProvider locale={language === 'tr' ? 'tr-TR' : 'en-US'}>{children}</RainbowKitProvider></QueryClientProvider></WagmiProvider>;
 }

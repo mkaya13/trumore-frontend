@@ -1,3 +1,14 @@
-import Link from 'next/link';
+'use client';
 import { LookupForm } from '../components/LookupForm';
-export default function Home(){return <main><section className="hero"><div className="hero-copy"><p className="eyebrow cyan">TRUMORE ARAÇ PASAPORTU</p><h1>Aracın geçmişine değil,<br/><i>doğrulanmış</i> geçmişine güven.</h1><p className="hero-sub">İkinci el Togg aracınızın doğrulanmış geçmişini; servis, kilometre ve batarya verileriyle tek bir yerde keşfedin.</p><a href="#lookup" className="button primary">Bir araç sorgula <span>↘</span></a></div><div className="hero-art" aria-label="Soyut araç pasaportu görseli"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="passport-card"><span>TRUMORE / 001</span><strong>ARAÇ<br/>PASAPORTU</strong><div className="passport-lines"/><small>DOĞRULANMIŞ GEÇMİŞ</small></div><div className="art-caption">GÜVENİ<br/>HAREKETE<br/>DÖNÜŞTÜR.</div></div></section><section id="lookup" className="lookup-section"><div><p className="eyebrow">ÜCRETSİZ ÖN İZLEME</p><h2>Bir aracın hikâyesini<br/>bir dakikada keşfet.</h2></div><LookupForm/></section><section className="principles"><div><span className="number">01</span><h3>Bilgi asimetrisini azaltır.</h3><p>Satın alma kararınızı tahminlerle değil, doğrulanmış araç kayıtlarıyla verin.</p></div><div><span className="number">02</span><h3>Veriyi anlamlı kılar.</h3><p>Karmaşık servis ve batarya verileri, herkesin anlayabileceği bir araç skoruna dönüşür.</p></div><div><span className="number">03</span><h3>Bütünlüğü kanıtlar.</h3><p>Raporun kendisi, ARC Testnet üzerinde attestation ile bağımsızca kontrol edilebilir.</p></div></section></main>}
+import { useLanguage } from '../lib/i18n';
+
+export default function Home() {
+  const { t } = useLanguage();
+  return <main>
+    <section className="hero"><div className="hero-copy"><p className="eyebrow cyan">{t('homeEyebrow')}</p><h1>{t('homeTitle')}<br/><i>{t('homeTitleAccent')}</i></h1><p className="hero-sub">{t('homeLead')}</p><a href="#lookup" className="button primary">{t('lookupCta')} <span>↘</span></a></div>
+      <div className="hero-art" aria-label={t('artLabel')}><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="passport-card"><span>TRUMORE / 001</span><strong>{t('artVehicle')}<br/>{t('artPassport')}</strong><div className="passport-lines"/><small>{t('artHistory')}</small></div><div className="art-caption">{t('artTrust')}<br/>{t('artMotion')}<br/>{t('artAction')}</div></div>
+    </section>
+    <section id="lookup" className="lookup-section"><div><p className="eyebrow">{t('previewEyebrow')}</p><h2>{t('previewTitle')}<br/>{t('previewTitleAccent')}</h2></div><LookupForm/></section>
+    <section className="principles">{[1, 2, 3].map(value => <div key={value}><span className="number">0{value}</span><h3>{t(`principle${value}`)}</h3><p>{t(`principle${value}Text`)}</p></div>)}</section>
+  </main>;
+}

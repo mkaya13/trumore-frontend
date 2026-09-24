@@ -72,8 +72,20 @@
 .locked-grid .locked-icon{margin:0 auto 18px}
 @media print{.nav,footer,.report-top,.report-actions,.modal-backdrop{display:none!important}.page{padding:0!important}.printable-report{color:#000!important;background:#fff!important}.panel,.score-card,.value-card{break-inside:avoid}}
 .wallet-connect-action{background:transparent!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
+.nav-wallet{display:inline-flex;align-items:center;justify-content:center}
+.wallet-control{column-gap:8px}
+.wallet-control>i{flex-shrink:0;font-style:normal}
+.wallet-control .nav-network{margin-right:0;padding-right:8px}
+.modal .progress{display:flex;align-items:center;gap:8px}
+.modal .progress .spinner{flex:0 0 12px}
 .mobile-wallet{display:none}
 @media(max-width:1100px){.nav-links.temporarily-hidden{display:none!important}.nav{height:70px;padding:0 22px}.mobile-wallet{display:inline-flex;align-items:center;background:transparent;color:var(--ink);border:1px solid #bfc5be;padding:11px 16px;border-radius:2px;font-size:12px;white-space:nowrap}.nav-links .nav-wallet{display:none!important}}
 @media(max-width:800px){.another-search{width:100%;margin-bottom:24px}}
 @media(max-width:800px){.report-top .button,.print-button,.report-search-button,.blockchain .button{width:100%;flex-basis:100%;height:64px;min-height:64px}.printable-report .report-actions{flex-direction:column}}
 .hash a{color:inherit;text-decoration:none}.hash a:hover b{text-decoration:underline;text-underline-offset:5px}
+.locale-loading{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:8px}
+.mobile-nav-actions{display:none;align-items:center;gap:12px}
+.report-columns>.panel{min-width:0}
+@media(max-width:800px){.panel-title{flex-wrap:wrap;gap:8px}.mileage-line{overflow-x:auto;padding-bottom:8px}}
+@media(max-width:1100px){.mobile-nav-actions{display:flex}.mobile-nav-actions .mobile-wallet{display:inline-flex}.nav-links .nav-wallet{display:none!important}}
+@media(max-width:480px){.nav{padding:0 12px;gap:8px}.mobile-wallet{padding:10px;font-size:11px}.mobile-wallet .nav-network{display:none}}

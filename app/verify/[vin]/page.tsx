@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { buildDemoPassport, getVerificationDetails, type VerificationDetails } from '../../../lib/api';
 import { getVehicle } from '../../../lib/data';
+import { useLanguage } from '../../../lib/i18n';
 
 export default function Verify({ params }: { params: { vin: string } }) {
+  const { t } = useLanguage();
   const vehicle = getVehicle(params.vin);
   const fallback = vehicle ? buildDemoPassport(vehicle).blockchain : { hash: '0x7b4c…91e2', status: 'Blockchain Verified', explorer: '' };
   const [details, setDetails] = useState<VerificationDetails>({ hash: fallback.hash, version: 1, verified: true, status: fallback.status, transactionHash: null });
@@ -21,10 +23,10 @@ export default function Verify({ params }: { params: { vin: string } }) {
 
   return <main className="page centered"><div className="verify-card">
     <div className="big-check"><img src="/icons-tick.svg" alt="" aria-hidden="true" /></div>
-    <p className="eyebrow cyan">ARC TESTNET DOĞRULAMASI</p>
-    <h1>Rapor doğrulandı.</h1>
-    <p>Bu araç Passport&apos;unun bütünlüğü, Trumore doğrulayıcısı tarafından zincir üzerinde doğrulanmıştır.</p>
-    <div className="hash"><span>RAPOR ÖZETİ</span><a href={explorerUrl} target="_blank" rel="noreferrer" title="Arc Testnet üzerinde görüntüle"><b>{details.hash}</b></a></div>
-    <Link className="button primary" href={`/passport/${params.vin}?unlocked=1`}>Passport&apos;a dön ↘</Link>
+    <p className="eyebrow cyan">{t('verifyEyebrow')}</p>
+    <h1>{t('verifiedTitle')}</h1>
+    <p>{t('verifiedLead')}</p>
+    <div className="hash"><span>{t('reportSummary')}</span><a href={explorerUrl} target="_blank" rel="noreferrer" title={t('viewOnArc')}><b>{details.hash}</b></a></div>
+    <Link className="button primary" href={`/passport/${params.vin}?unlocked=1`}>{t('backPassport')} ↘</Link>
   </div></main>;
 }

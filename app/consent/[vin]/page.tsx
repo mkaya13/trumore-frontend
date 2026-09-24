@@ -1,3 +1,16 @@
 'use client';
 import { useState } from 'react';
-export default function Consent({params}:{params:{vin:string}}){const [granted,setGranted]=useState(false);const [connected,setConnected]=useState(false);return <main className="page centered"><div className="consent-card"><p className="eyebrow cyan">SATICI ONAYI · {params.vin.slice(0,8)}…</p><h1>Geçmişinizi<br/><i>paylaşın.</i></h1><p>Doğrulanmış araç geçmişinizi potansiyel alıcılarla paylaşarak aracınıza duyulan güveni artırın. Kontrol sizde kalır.</p><div className="scope">{['Servis geçmişi','Kilometre kayıtları','Değişen parçalar','Hasar geçmişi','Batarya verisi'].map(x=><label key={x}><img className="inline-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/>{x}</label>)}</div><div className="consent-note">🔒 Kişisel bilgileriniz paylaşılmaz. Bu onayı istediğiniz zaman iptal edebilirsiniz.</div><button className="button primary full" onClick={()=>connected?setGranted(true):setConnected(true)}>{granted?<><span>Paylaşım onayı aktif</span><img className="inline-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/></>:connected?'Cüzdanınızla imzalayın':'Cüzdanı bağla'} ↘</button>{granted&&<p className="good-copy">Onay kaydedildi. Passport artık paylaşılabilir.</p>}</div></main>}
+import { useLanguage } from '../../../lib/i18n';
+
+export default function Consent({ params }: { params: { vin: string } }) {
+  const [granted, setGranted] = useState(false);
+  const [connected, setConnected] = useState(false);
+  const { t } = useLanguage();
+  return <main className="page centered"><div className="consent-card">
+    <p className="eyebrow cyan">{t('sellerConsent')} · {params.vin.slice(0, 8)}…</p><h1>{t('shareHistory')}<br/><i>{t('shareAccent')}</i></h1><p>{t('consentLead')}</p>
+    <div className="scope">{['serviceHistory', 'mileageRecords', 'replacedParts', 'damageHistory', 'batteryData'].map(key => <label key={key}><img className="inline-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/>{t(key)}</label>)}</div>
+    <div className="consent-note">🔒 {t('consentPrivacy')}</div>
+    <button className="button primary full" onClick={() => connected ? setGranted(true) : setConnected(true)}><span>{t(granted ? 'consentActive' : connected ? 'signWallet' : 'connect')}</span>{granted && <img className="inline-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/>}<span>↘</span></button>
+    {granted && <p className="good-copy">{t('consentSaved')}</p>}
+  </div></main>;
+}

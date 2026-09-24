@@ -5,25 +5,47 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { getVehicle } from '../../../lib/data';
 import { buildDemoPassport } from '../../../lib/api';
 import { PurchaseModal } from '../../../components/PurchaseModal';
+import { CertifiedBadge, PassportPreview } from '../../../components/PassportPreview';
+import { useLanguage } from '../../../lib/i18n';
 
 export default function Passport({ params }: { params: { vin: string } }) {
   const vin = params.vin;
   const vehicle = getVehicle(vin);
   const router = useRouter();
+  const { t } = useLanguage();
   const [purchaseOpen, setPurchaseOpen] = useState(false);
   const searchParams = useSearchParams();
   const [unlocked, setUnlocked] = useState(searchParams.get('unlocked') === '1');
-  if (!vehicle) return <main className="page"><div className="empty"><b>Passport bulunamadı.</b><Link href="/#lookup">Yeni bir araç sorgula</Link></div></main>;
+  if (!vehicle) return <main className="page"><div className="empty"><b>{t('passportNotFound')}</b><Link href="/#lookup">{t('newSearch')}</Link></div></main>;
   const report = buildDemoPassport(vehicle);
-  return <main className="page report-page">{!unlocked ? <><div className="report-top"><a href="/#lookup" className="button outline">Başka araç sorgula ↘</a></div><Preview vehicle={vehicle} vin={vin} onPurchase={() => setPurchaseOpen(true)} /></> : <FullReport report={report} />}{purchaseOpen && <PurchaseModal vin={vin} onClose={() => setPurchaseOpen(false)} onSuccess={() => { setPurchaseOpen(false); setUnlocked(true); router.replace(`/passport/${vin}?unlocked=1`); }} />}</main>;
-}
-
-function Preview({ vehicle, vin, onPurchase }: { vehicle: ReturnType<typeof getVehicle>; vin: string; onPurchase: () => void }) {
-  if (!vehicle) return null;
-  return <section className="report"><div className="report-header"><div><p className="eyebrow cyan">PASSPORT BULUNDU <img className="tick-icon" src="/icons-tick.svg" alt="" aria-hidden="true"/><span className="found-vin">· {vin}</span></p><h1>{vehicle.model} <i>{vehicle.trim}</i></h1><p>{vehicle.year} · {vehicle.km.toLocaleString('tr-TR')} km · {vehicle.color}</p></div><div className="certified"><img className="certified-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/><b>TRUMORE<br/>DOĞRULANDI</b><small>30 AĞUSTOS 2026</small></div></div><div className="signals"><div><img className="tick-icon" src="/icons-tick.svg" alt="" aria-hidden="true"/>{vehicle.services} doğrulanmış servis kaydı</div><div><img className="tick-icon" src="/icons-tick.svg" alt="" aria-hidden="true"/>{vehicle.repairs ? `${vehicle.repairs} onarım kaydı` : 'Hasar kaydı bulunamadı'}</div><div><img className="tick-icon" src="/icons-tick.svg" alt="" aria-hidden="true"/>Kilometre kayıtları mevcut</div><div><img className="tick-icon" src="/icons-tick.svg" alt="" aria-hidden="true"/>Batarya verisi mevcut</div></div><div className="locked-grid">{['Araç skoru','Detaylı servis geçmişi','Hasar ve onarım','Batarya sağlığı','Piyasa değerlemesi','Tam zaman çizelgesi'].map(title => <div className="locked" key={title}><img className="locked-icon" src="/icon-lock.svg" alt="" aria-hidden="true"/><b>{title}</b><small>KİLİTLİ</small></div>)}</div><div className="preview-cta"><div><strong>Bu aracın tamamını tanıyın.</strong><span>Tek ödeme, kalıcı rapor erişimi.</span></div><button className="button primary" onClick={onPurchase}>Tam Pasaport&apos;u aç <b><img className="usdc-icon" src="/USDC-icon.svg?v=2" alt="USDC"/>5 USDC ↘</b></button></div></section>;
+  return <main className="page report-page">
+    {!unlocked ? <><div className="report-top"><a href="/#lookup" className="button outline">{t('anotherSearch')} ↘</a></div><PassportPreview vehicle={vehicle} onPurchase={() => setPurchaseOpen(true)}/></> : <FullReport report={report}/>}
+    {purchaseOpen && <PurchaseModal vin={vin} onClose={() => setPurchaseOpen(false)} onSuccess={() => { setPurchaseOpen(false); setUnlocked(true); router.replace(`/passport/${vin}?unlocked=1`); }}/>}
+  </main>;
 }
 
 function FullReport({ report }: { report: ReturnType<typeof buildDemoPassport> }) {
   const vehicle = report.vehicle;
-  return <div className="report printable-report"><div className="report-header"><div><p className="eyebrow cyan">TRUMORE ARAÇ PASAPORTU</p><h1>{vehicle.model} <i>{vehicle.trim}</i></h1><p>{vehicle.year} · {vehicle.km.toLocaleString('tr-TR')} km · Şasi {vehicle.vin}</p></div><div className="certified"><img className="certified-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/><b>TRUMORE<br/>DOĞRULANDI</b><small>30 AĞUSTOS 2026</small></div></div><div className="report-actions"><button className="button outline print-button" onClick={() => window.print()}>PDF olarak indir ↘</button><a href="/#lookup" className="button outline report-search-button">Başka araç sorgula ↘</a></div><div className="report-grid"><section className="score-card"><div className="score-ring"><strong>{vehicle.score}</strong><small>/100</small></div><p className="eyebrow">ARAÇ SKORU</p><div className="bars">{['Bakım','Kilometre','Hasar','Batarya','Servis'].map((name, index) => <div key={name}><span>{name}</span><div><i style={{ width: `${report.scoreBreakdown[index]}%` }}/></div><b>{report.scoreBreakdown[index]}</b></div>)}</div></section><section className="value-card"><p className="eyebrow">POC TAHMİNİ PİYASA DEĞERİ</p><strong>₺{vehicle.value.toLocaleString('tr-TR')}</strong><p>Beklenen aralık</p><b>₺{report.valuation.min.toLocaleString('tr-TR')} — ₺{report.valuation.max.toLocaleString('tr-TR')}</b><div className="confidence">Fiyat güveni <span>{report.valuation.confidence}/100</span></div><small>Resmî Togg değerlemesi değildir.</small></section></div><div className="report-columns"><section className="panel"><div className="panel-title"><h2>Kilometre doğrulaması</h2><span className="status good"><img className="inline-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/>Tutarlı</span></div><div className="mileage-line">{report.timeline.map((event, index) => <div key={event.date}><i/><span>{event.date}</span><b>{event.km.toLocaleString('tr-TR')} km</b>{index < report.timeline.length - 1 && <em/>}</div>)}</div><p className="good-copy"><img className="inline-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/>Kilometre tutarlı · Düşürme belirtisi tespit edilmedi.</p></section><section className="panel battery"><div className="panel-title"><h2>Batarya sağlığı</h2><span className="status good">DOĞRULANDI</span></div><div className="battery-value"><strong>{vehicle.battery}%</strong><span>Sağlık skoru</span></div><div className="battery-track"><i style={{ width: `${vehicle.battery}%` }}/></div><div className="mini-stats"><span>Kullanılabilir kapasite<b>83.2 kWh</b></span><span>Batarya uyarısı<b>0</b></span></div></section></div><section className="panel timeline"><div className="panel-title"><h2>Servis ve araç zaman çizelgesi</h2><span>{report.timeline.length} kayıt</span></div>{report.timeline.map(event => <article className="timeline-event" key={event.date}><i/><div><h3>{event.title}</h3><p>{event.date} · {event.km.toLocaleString('tr-TR')} km</p><small><img className="inline-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/>Togg Yetkili Servis · Üretici doğrulaması</small></div></article>)}</section><section className="blockchain"><p className="eyebrow cyan">ZİNCİRDE DOĞRULANDI</p><h2>Rapor bütünlüğü doğrulandı.</h2><p>Bu raporun özeti ARC Testnet üzerinde değiştirilemez bir kayıt olarak saklanır.</p><Link href={`/verify/${vehicle.vin}`} className="button lime">Doğrulama ayrıntılarını gör ↘</Link></section></div>;
+  const { t, number, date, locale } = useLanguage();
+  return <div className="report printable-report">
+    <div className="report-header"><div><p className="eyebrow cyan">{t('homeEyebrow')}</p><h1>{vehicle.model} <i>{vehicle.trim}</i></h1><p>{vehicle.year} · {number(vehicle.km)} km · {t('chassis')} {vehicle.vin}</p></div><CertifiedBadge/></div>
+    <div className="report-actions"><button className="button outline print-button" onClick={() => window.print()}>{t('pdf')} ↘</button><a href="/#lookup" className="button outline report-search-button">{t('anotherSearch')} ↘</a></div>
+    <div className="report-grid">
+      <section className="score-card"><div className="score-ring"><strong>{vehicle.score}</strong><small>/100</small></div><p className="eyebrow">{t('vehicleScore').toLocaleUpperCase(locale)}</p>
+        <div className="bars">{['maintenance', 'mileage', 'damage', 'battery', 'service'].map((key, index) => <div key={key}><span>{t(key)}</span><div><i style={{ width: `${report.scoreBreakdown[index]}%` }}/></div><b>{report.scoreBreakdown[index]}</b></div>)}</div>
+      </section>
+      <section className="value-card"><p className="eyebrow">{t('estimatedValue')}</p><strong>₺{number(vehicle.value)}</strong><p>{t('expectedRange')}</p><b>₺{number(report.valuation.min)} — ₺{number(report.valuation.max)}</b><div className="confidence">{t('priceConfidence')} <span>{report.valuation.confidence}/100</span></div><small>{t('valuationDisclaimer')}</small></section>
+    </div>
+    <div className="report-columns">
+      <section className="panel"><div className="panel-title"><h2>{t('mileageVerification')}</h2><span className="status good"><img className="inline-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/>{t('consistent')}</span></div>
+        <div className="mileage-line">{report.timeline.map((event, index) => <div key={event.date}><i/><span>{date(event.date)}</span><b>{number(event.km)} km</b>{index < report.timeline.length - 1 && <em/>}</div>)}</div>
+        <p className="good-copy"><img className="inline-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/>{t('mileageConsistent')}</p>
+      </section>
+      <section className="panel battery"><div className="panel-title"><h2>{t('batteryHealth')}</h2><span className="status good">{t('verified')}</span></div><div className="battery-value"><strong>{vehicle.battery}%</strong><span>{t('healthScore')}</span></div><div className="battery-track"><i style={{ width: `${vehicle.battery}%` }}/></div><div className="mini-stats"><span>{t('usableCapacity')}<b>{number(83.2)} kWh</b></span><span>{t('batteryAlerts')}<b>0</b></span></div></section>
+    </div>
+    <section className="panel timeline"><div className="panel-title"><h2>{t('serviceTimeline')}</h2><span>{t('recordCount', { count: report.timeline.length })}</span></div>
+      {report.timeline.map(event => <article className="timeline-event" key={event.date}><i/><div><h3>{t(event.title)}</h3><p>{date(event.date)} · {number(event.km)} km</p><small><img className="inline-tick" src="/icons-tick.svg" alt="" aria-hidden="true"/>{t('manufacturerVerified')}</small></div></article>)}
+    </section>
+    <section className="blockchain"><p className="eyebrow cyan">{t('onChain')}</p><h2>{t('integrityVerified')}</h2><p>{t('integrityDescription')}</p><Link href={`/verify/${vehicle.vin}`} className="button lime">{t('verificationDetails')} ↘</Link></section>
+  </div>;
 }
