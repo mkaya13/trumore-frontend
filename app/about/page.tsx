@@ -1,0 +1,3 @@
+'use client';
+import { useLanguage } from '../../lib/i18n';
+export default function About(){const {t}=useLanguage();return <main className="page about"><p className="eyebrow cyan">{t('aboutEyebrow')}</p><h1>{t('aboutTitle')}<br/><i>{t('aboutTitleAccent')}</i></h1><p className="about-lead">{t('aboutLead')}</p><div className="about-grid"><div><span>01</span><h2>{t('data')}</h2><p>{t('aboutData')}</p></div><div><span>02</span><h2>{t('meaning')}</h2><p>{t('aboutMeaning')}</p></div><div><span>03</span><h2>{t('proof')}</h2><p>{t('aboutProof')}</p></div></div><div className="about-cta"><b>{t('aboutCta')}</b><a href="/#lookup" className="button primary">{t('lookupCta')} ↘</a></div></main>}
